@@ -25,6 +25,7 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -146,13 +147,10 @@
     <div class="max-w-lg space-y-6">
       <div
         id="entry-badge"
-        contenteditable="true"
-        spellcheck="false"
-        title="Click to edit"
-        class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.25em] text-pink-300/90 outline-none focus:border-pink-400/60 focus:ring-1 focus:ring-pink-400/40"
+        class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.25em] text-pink-300/90 select-none"
       >
-        <span class="h-1.5 w-1.5 rounded-full bg-pink-400 animate-pulse" contenteditable="false"></span>
-        <span id="entry-badge-text">A Celestial Tribute</span>
+        <span class="h-1.5 w-1.5 rounded-full bg-pink-400 animate-pulse"></span>
+        <span id="entry-badge-text">By Charles Kimku</span>
       </div>
 
       <h1
@@ -167,12 +165,9 @@
 
       <p
         id="entry-subtitle"
-        contenteditable="true"
-        spellcheck="false"
-        title="Click to edit"
-        class="mx-auto max-w-md text-sm leading-relaxed text-white/65 sm:text-base outline-none rounded-xl px-2 focus:ring-1 focus:ring-pink-400/40"
+        class="mx-auto max-w-md text-sm leading-relaxed text-white/65 sm:text-base px-2 select-none"
       >
-        An interactive 3D cosmos of starlight, orbiting memories, and infinite affection. Put on your headphones for the full experience.
+        Simpan pesan dan foto kenangan dalam ruang 3D interaktif, lalu bagikan link-nya ke orang tersayang.
       </p>
 
       <div class="pt-2">
@@ -217,8 +212,8 @@
         <h1 class="font-display text-sm font-semibold tracking-wide text-white sm:text-base">
           UNIVERSE OF LOVE
         </h1>
-        <span class="hidden border-l border-white/15 pl-3 font-mono text-[11px] uppercase tracking-widest text-white/50 sm:inline">
-          3D WebGL
+        <span class="border-l border-white/15 pl-3 font-mono text-[11px] uppercase tracking-widest text-pink-300/85">
+          by Charles Kimku
         </span>
       </div>
 
@@ -277,19 +272,27 @@
       </button>
 
       <!-- Burst Love -->
-      <button
-        id="btn-burst"
-        type="button"
-        aria-label="Trigger love particle burst"
-        title="Burst Love (or double-click canvas)"
-        class="flex h-9 items-center gap-2 rounded-full px-3.5 text-xs font-semibold text-white transition hover:brightness-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-orange-400/60"
-        style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-ember)); box-shadow: 0 0 20px -4px var(--accent-primary);"
-      >
-        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-        </svg>
-        <span>Burst Love</span>
-      </button>
+      <div class="group relative">
+        <div
+          id="burst-tooltip"
+          class="pointer-events-none absolute bottom-full left-1/2 mb-2.5 -translate-x-1/2 whitespace-nowrap rounded-lg border border-pink-400/25 bg-[#0d0818]/90 px-2.5 py-1 text-[11px] font-medium text-pink-200 opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:opacity-100"
+        >
+          Lepaskan efek ledakan partikel cinta
+        </div>
+        <button
+          id="btn-burst"
+          type="button"
+          aria-label="Trigger love particle burst"
+          title="Ledakkan partikel cinta (atau klik ganda layar)"
+          class="flex h-9 items-center gap-2 rounded-full px-4 text-xs font-semibold text-white transition-all duration-200 hover:scale-105 hover:brightness-110 active:scale-90 focus:outline-none focus:ring-2 focus:ring-orange-400/60"
+          style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-ember)); box-shadow: 0 0 20px -4px var(--accent-primary);"
+        >
+          <svg class="h-4 w-4 animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+          <span>Tekan</span>
+        </button>
+      </div>
 
       <div class="h-5 w-px bg-white/12"></div>
 
@@ -361,8 +364,8 @@
   >
     <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
       <div>
-        <h2 class="font-display text-sm font-semibold tracking-wide text-white">STUDIO CONTROLS</h2>
-        <p class="text-[11px] text-white/50">Customize messages &amp; heart dynamics</p>
+        <h2 class="font-display text-sm font-semibold tracking-wide text-white">KONTROL STUDIO</h2>
+        <p class="text-[11px] text-white/50">Atur pesan cinta &amp; detak hati</p>
       </div>
       <button
         id="btn-close-drawer"
@@ -380,21 +383,21 @@
       <!-- Add Orbiting Message -->
       <div>
         <label for="input-message" class="block font-mono text-[11px] uppercase tracking-wider text-white/60">
-          Add Orbiting Message
+          Tambah Pesan Mengorbit
         </label>
         <form id="form-message" class="mt-2 flex gap-2">
           <input
             id="input-message"
             type="text"
             maxlength="32"
-            placeholder="e.g. YOU ARE MY UNIVERSE"
+            placeholder="cth. KAMU SEMESTAKU"
             class="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-xs text-white placeholder-white/35 focus:border-pink-400/60 focus:outline-none focus:ring-1 focus:ring-pink-400/40"
           />
           <button
             type="submit"
             class="shrink-0 rounded-xl bg-white/12 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-pink-400/50"
           >
-            Add
+            Tambah
           </button>
         </form>
       </div>
@@ -403,14 +406,14 @@
       <div>
         <div class="flex items-center justify-between">
           <span class="font-mono text-[11px] uppercase tracking-wider text-white/60">
-            Active Orbiting Phrases (<span id="msg-count">0</span>)
+            Pesan Aktif (<span id="msg-count">0</span>)
           </span>
           <button
             id="btn-reset-messages"
             type="button"
             class="font-mono text-[11px] text-pink-400/85 transition hover:text-pink-300 focus:outline-none"
           >
-            Reset Defaults
+            Reset
           </button>
         </div>
         <div id="messages-list" class="mt-2 flex flex-wrap gap-1.5"></div>
@@ -420,7 +423,7 @@
       <div>
         <div class="flex items-center justify-between">
           <label for="slider-pulse" class="font-mono text-[11px] uppercase tracking-wider text-white/60">
-            Heart Pulse Intensity
+            Intensitas Detak Hati
           </label>
           <span id="pulse-value" class="font-mono text-[11px] text-white/80">1.0x</span>
         </div>
@@ -439,7 +442,7 @@
       <div class="border-t border-white/10 pt-4">
         <div class="flex items-center justify-between">
           <span class="font-mono text-[11px] uppercase tracking-wider text-white/60">
-            Orbiting Photos (<span id="photo-count">7</span>)
+            Foto Mengorbit (<span id="photo-count">7</span>)
           </span>
           <button
             id="btn-reset-photos"
@@ -456,7 +459,7 @@
           <svg class="h-4 w-4 text-pink-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
           </svg>
-          <span>Upload Custom Photos</span>
+          <span>Unggah Foto Kustom</span>
           <input id="input-photos" type="file" accept="image/*" multiple class="hidden" />
         </label>
         <label
@@ -466,16 +469,26 @@
           <svg class="h-4 w-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
           </svg>
-          <span id="video-label">Upload Orbiting Video</span>
+          <span id="video-label">Unggah Video Mengorbit</span>
           <input id="input-video" type="file" accept="video/*" class="hidden" />
+        </label>
+        <label
+          for="input-audio"
+          class="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-white/5 px-4 py-2.5 text-xs font-medium text-white/80 transition hover:border-pink-400/50 hover:bg-white/10"
+        >
+          <svg class="h-4 w-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+          <span id="audio-label">Ganti Lagu (MP3 / Audio)</span>
+          <input id="input-audio" type="file" accept="audio/*" class="hidden" />
         </label>
       </div>
 
-      <!-- Shareable URL & SQLite CRUD -->
+      <!-- Shareable URL & Supabase -->
       <div class="border-t border-white/10 pt-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="font-mono text-[11px] uppercase tracking-wider text-white/60">
-            Save &amp; Share (SQLite)
+            Simpan &amp; Bagikan
           </span>
           <span id="db-status" class="font-mono text-[10px] text-white/45">Local / Hash</span>
         </div>
@@ -484,26 +497,42 @@
           id="input-universe-title"
           type="text"
           maxlength="48"
-          placeholder="Universe title (e.g. For My Love)"
+          placeholder="Judul universe (cth. Untuk Tersayang)"
           class="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-xs text-white placeholder-white/35 focus:border-pink-400/60 focus:outline-none focus:ring-1 focus:ring-pink-400/40"
         />
 
-        <div class="flex gap-2">
-          <button
-            id="btn-save-db"
-            type="button"
-            class="flex-1 rounded-xl px-3 py-2 text-xs font-semibold text-white transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-pink-400/50"
-            style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-ember));"
-          >
-            Save &amp; Get Link
-          </button>
-          <button
-            id="btn-share"
-            type="button"
-            class="rounded-xl border border-white/12 bg-white/8 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/14 focus:outline-none focus:ring-2 focus:ring-pink-400/50"
-          >
-            <span id="share-label">Copy</span>
-          </button>
+        <button
+          id="btn-save-db"
+          type="button"
+          class="w-full rounded-xl px-3 py-2.5 text-xs font-semibold text-white transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+          style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-ember));"
+        >
+          <span id="share-label">Simpan &amp; Salin Link</span>
+        </button>
+
+        <div id="social-share-box" class="hidden rounded-xl border border-white/12 bg-white/5 p-3 space-y-2">
+          <p class="font-mono text-[10px] uppercase tracking-wider text-pink-300/90">Bagikan ke Media Sosial</p>
+          <div class="flex items-center gap-1.5">
+            <input
+              id="share-url-preview"
+              type="text"
+              readonly
+              class="w-full rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 text-[11px] text-white/85 outline-none"
+            />
+            <button
+              id="btn-copy-preview"
+              type="button"
+              class="shrink-0 rounded-lg bg-white/12 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-white/20"
+            >
+              Salin
+            </button>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 pt-0.5 text-[11px] font-medium">
+            <a id="share-wa" target="_blank" rel="noopener" class="flex items-center justify-center rounded-lg bg-emerald-500/20 py-1.5 text-emerald-300 hover:bg-emerald-500/30">WhatsApp</a>
+            <a id="share-tg" target="_blank" rel="noopener" class="flex items-center justify-center rounded-lg bg-sky-500/20 py-1.5 text-sky-300 hover:bg-sky-500/30">Telegram</a>
+            <a id="share-x" target="_blank" rel="noopener" class="flex items-center justify-center rounded-lg bg-white/10 py-1.5 text-white/85 hover:bg-white/20">X</a>
+            <button id="share-native" type="button" class="flex items-center justify-center rounded-lg bg-pink-500/20 py-1.5 text-pink-300 hover:bg-pink-500/30">Lainnya</button>
+          </div>
         </div>
 
         <div id="saved-universes-list" class="max-h-28 space-y-1.5 overflow-y-auto custom-scroll pt-1"></div>
@@ -549,16 +578,7 @@
       },
     ];
 
-    const DEFAULT_MESSAGES = [
-      'MI AMOR ETERNO ∞',
-      'HAPPY BIRTHDAY',
-      'FOREVER & ALWAYS',
-      'ERES MAGIA',
-      'TE ADORO',
-      'MY UNIVERSE',
-      'SIEMPRE JUNTOS',
-      'PURE STARLIGHT',
-    ];
+    const DEFAULT_MESSAGES = [];
 
     const state = {
       entered: false,
@@ -1088,16 +1108,19 @@
         });
         const sprite = new THREE.Sprite(mat);
 
-        const radius = 14.0;
+        const isInner = idx % 3 === 0;
+        const radius = isInner ? 7.5 : 14.0;
         const angle = (idx / items.length) * Math.PI * 2 + 0.4;
-        const yOffset = 2.6 + Math.sin(idx * 2.1) * 1.1;
-        const speed = 0.085;
+        const yOffset = (isInner ? 3.2 : 2.6) + Math.sin(idx * 2.1) * 1.1;
+        const speed = isInner ? 0.11 : 0.085;
+        const baseScaleX = isInner ? 1.9 : 2.35;
+        const baseScaleY = isInner ? 2.25 : 2.79;
 
-        sprite.scale.set(2.35, 2.79, 1);
+        sprite.scale.set(baseScaleX, baseScaleY, 1);
         sprite.position.set(Math.cos(angle) * radius, yOffset, Math.sin(angle) * radius);
 
         photosGroup.add(sprite);
-        photoSprites.push({ sprite, radius, angle, yOffset, speed });
+        photoSprites.push({ sprite, radius, angle, yOffset, speed, baseScaleX, baseScaleY, phase: idx * 0.9 });
       });
     }
 
@@ -1136,7 +1159,7 @@
       videoTex.minFilter = THREE.LinearFilter;
       videoTex.magFilter = THREE.LinearFilter;
 
-      const geo = new THREE.PlaneGeometry(3.6, 2.2);
+      const geo = new THREE.PlaneGeometry(2.2, 3.6);
       const mat = new THREE.MeshBasicMaterial({
         map: videoTex,
         side: THREE.DoubleSide,
@@ -1145,6 +1168,29 @@
       });
 
       const mesh = new THREE.Mesh(geo, mat);
+
+      // Bingkai & border rapi untuk video potret
+      const frameGeo = new THREE.PlaneGeometry(2.44, 3.84);
+      const frameMat = new THREE.MeshBasicMaterial({
+        color: 0x12081a,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.9,
+      });
+      const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+      frameMesh.position.z = -0.02;
+      mesh.add(frameMesh);
+
+      const borderGeo = new THREE.EdgesGeometry(frameGeo);
+      const borderMat = new THREE.LineBasicMaterial({
+        color: THEMES[state.themeIndex]?.primary || 0xff4da6,
+        transparent: true,
+        opacity: 0.9,
+      });
+      const borderLines = new THREE.LineSegments(borderGeo, borderMat);
+      borderLines.position.z = 0.01;
+      mesh.add(borderLines);
+
       mesh.position.set(0, 3.8, -12.5);
       videoGroup.add(mesh);
       activeVideoMesh = mesh;
@@ -1202,7 +1248,74 @@
       const points = new THREE.Points(geo, mat);
       scene.add(points);
       bursts.push({ points, geo, mat, vel, life: 1.0 });
+
+      // Flying Hearts
+      for (let i = 0; i < 28; i++) {
+        const hMat = new THREE.SpriteMaterial({
+          map: miniHeartTex,
+          color: i % 2 === 0 ? theme.primary : theme.ember,
+          transparent: true,
+          opacity: 1,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const sprite = new THREE.Sprite(hMat);
+        sprite.position.set(
+          heartGroup.position.x + (Math.random() - 0.5) * 4,
+          heartGroup.position.y + (Math.random() - 0.5) * 2,
+          heartGroup.position.z + (Math.random() - 0.5) * 4
+        );
+        const s = 0.65 + Math.random() * 0.9;
+        sprite.scale.set(s, s, 1);
+        scene.add(sprite);
+        flyingHearts.push({
+          sprite,
+          mat: hMat,
+          vx: (Math.random() - 0.5) * 8,
+          vy: 3.5 + Math.random() * 6.5,
+          vz: (Math.random() - 0.5) * 8,
+          sway: Math.random() * Math.PI * 2,
+          life: 1.0,
+        });
+      }
+
+      // Falling Asteroids / Meteors
+      for (let i = 0; i < 35; i++) {
+        const startX = (Math.random() - 0.3) * 42;
+        const startY = 16 + Math.random() * 14;
+        const startZ = (Math.random() - 0.5) * 32;
+        const dirX = -6 - Math.random() * 6;
+        const dirY = -12 - Math.random() * 10;
+        const dirZ = (Math.random() - 0.5) * 4;
+
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(-dirX * 0.14, -dirY * 0.14, -dirZ * 0.14),
+        ]);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: i % 3 === 0 ? 0xffffff : i % 2 === 0 ? theme.ember : theme.primary,
+          transparent: true,
+          opacity: 0.95,
+          blending: THREE.AdditiveBlending,
+        });
+        const line = new THREE.Line(lineGeo, lineMat);
+        line.position.set(startX, startY, startZ);
+        scene.add(line);
+
+        fallingAsteroids.push({
+          line,
+          geo: lineGeo,
+          mat: lineMat,
+          vx: dirX,
+          vy: dirY,
+          vz: dirZ,
+          life: 1.0,
+        });
+      }
     }
+
+    const flyingHearts = [];
+    const fallingAsteroids = [];
 
     // Flower Bloom Animation on Click
     const flowers = [];
@@ -1382,9 +1495,7 @@
           themeIndex: state.themeIndex,
           pulseIntensity: state.pulseIntensity,
           customPhotoUrls: state.customPhotoUrls,
-          entryBadge: document.getElementById('entry-badge-text')?.innerText || '',
           entryTitle: document.getElementById('entry-title')?.innerHTML || '',
-          entrySubtitle: document.getElementById('entry-subtitle')?.innerText || '',
           entryBtn: document.getElementById('entry-btn-text')?.innerText || '',
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -1433,14 +1544,8 @@
             img.src = url;
           });
         }
-        if (typeof data.entryBadge === 'string' && data.entryBadge) {
-          document.getElementById('entry-badge-text').innerText = data.entryBadge;
-        }
         if (typeof data.entryTitle === 'string' && data.entryTitle) {
           document.getElementById('entry-title').innerHTML = data.entryTitle;
-        }
-        if (typeof data.entrySubtitle === 'string' && data.entrySubtitle) {
-          document.getElementById('entry-subtitle').innerText = data.entrySubtitle;
         }
         if (typeof data.entryBtn === 'string' && data.entryBtn) {
           document.getElementById('entry-btn-text').innerText = data.entryBtn;
@@ -1511,7 +1616,7 @@
     }
 
     // Auto-save editable entrance texts
-    ['entry-badge-text', 'entry-title', 'entry-subtitle', 'entry-btn-text'].forEach((id) => {
+    ['entry-title', 'entry-btn-text'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener('input', saveToLocalStorage);
@@ -1529,8 +1634,16 @@
         overlay.style.display = 'none';
       }, 1000);
       triggerLoveBurst();
-      if (!state.audioEnabled) {
-        toggleAudio();
+
+      if (!customAudioEl) {
+        const defaultSong = new Audio('lagu.mp3');
+        defaultSong.loop = true;
+        defaultSong.volume = 0.65;
+        defaultSong.play().then(() => {
+          customAudioEl = defaultSong;
+        }).catch(() => {
+          if (!state.audioEnabled) toggleAudio();
+        });
       }
     });
 
@@ -1572,9 +1685,35 @@
       saveToLocalStorage();
     });
 
+    let customAudioEl = null;
+    document.getElementById('input-audio')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (customAudioEl) {
+        customAudioEl.pause();
+        URL.revokeObjectURL(customAudioEl.src);
+      }
+      // Hentikan musik synth bawaan & YouTube jika sedang menyala agar tidak double
+      if (state.audioEnabled) {
+        toggleAudio();
+      }
+      document.getElementById('yt-music-frame')?.remove();
+      const url = URL.createObjectURL(file);
+      customAudioEl = new Audio(url);
+      customAudioEl.loop = true;
+      customAudioEl.volume = 0.65;
+      customAudioEl.play().catch(() => {});
+      document.getElementById('audio-label').textContent = `Lagu: ${file.name.slice(0, 20)}`;
+    });
+
     document.getElementById('input-video').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      // Hentikan musik synth bawaan & YouTube jika sedang menyala agar tidak double
+      if (state.audioEnabled) {
+        toggleAudio();
+      }
+      document.getElementById('yt-music-frame')?.remove();
       const url = URL.createObjectURL(file);
       setOrbitingVideo(url);
       document.getElementById('video-label').textContent = file.name.slice(0, 20);
@@ -1592,70 +1731,207 @@
       }
     });
 
-    // SQLite CRUD Integration (when served via server.py)
+    // Supabase Integration (aman untuk static hosting seperti Vercel)
+    const SUPABASE_URL = window.SUPABASE_URL || 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY';
+    const hasSupabaseConfig =
+      SUPABASE_URL.startsWith('https://') &&
+      SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY' &&
+      typeof window.supabase !== 'undefined';
+
+    const supabaseClient = hasSupabaseConfig
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    function applyUniverseData(u) {
+      if (u.title) {
+        const titleInput = document.getElementById('input-universe-title');
+        const entryTitle = document.getElementById('entry-title');
+        if (titleInput) titleInput.value = u.title;
+        if (entryTitle) entryTitle.textContent = u.title;
+      }
+      state.messages = Array.isArray(u.messages) && u.messages.length ? u.messages : [...DEFAULT_MESSAGES];
+      state.pulseIntensity = u.pulse_intensity ?? u.pulseIntensity ?? 1.0;
+      document.getElementById('slider-pulse').value = state.pulseIntensity;
+      document.getElementById('pulse-value').textContent = `${Number(state.pulseIntensity).toFixed(1)}x`;
+      applyTheme(u.theme_index ?? u.themeIndex ?? 0);
+      renderMessagesList();
+
+      const photoUrls = Array.isArray(u.photo_urls) ? u.photo_urls : [];
+      if (photoUrls.length > 0) {
+        state.customPhotoUrls = photoUrls;
+        const loaded = [];
+        let remaining = photoUrls.length;
+        photoUrls.forEach((url) => {
+          const img = new Image();
+          img.onload = () => {
+            loaded.push(img);
+            remaining--;
+            if (remaining === 0) {
+              state.customPhotos = loaded;
+              rebuildOrbitingPhotos();
+            }
+          };
+          img.onerror = () => {
+            remaining--;
+            if (remaining === 0) {
+              state.customPhotos = loaded;
+              rebuildOrbitingPhotos();
+            }
+          };
+          img.src = url;
+        });
+      } else {
+        state.customPhotos = [];
+        state.customPhotoUrls = [];
+        rebuildOrbitingPhotos();
+      }
+    }
+
+    async function loadUniverseFromQuery() {
+      if (!supabaseClient) return;
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      if (!id) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('universes')
+          .select('id, title, messages, photo_urls, theme_index, pulse_intensity')
+          .eq('id', id)
+          .single();
+        if (!error && data) {
+          applyUniverseData(data);
+        }
+      } catch (err) {
+        console.warn('Gagal memuat universe dari Supabase:', err);
+      }
+    }
+
     async function refreshSavedUniverses() {
       const listEl = document.getElementById('saved-universes-list');
       const statusEl = document.getElementById('db-status');
+      if (!supabaseClient) {
+        statusEl.textContent = 'Local / Hash';
+        return;
+      }
       try {
-        const res = await fetch('/api/universes');
-        if (!res.ok) throw new Error('No API');
-        const items = await res.json();
-        statusEl.textContent = 'SQLite Connected';
+        const { data: items, error } = await supabaseClient
+          .from('universes')
+          .select('id, title, messages, photo_urls, theme_index, pulse_intensity, created_at, updated_at')
+          .order('updated_at', { ascending: false })
+          .limit(50);
+
+        if (error) throw error;
+        statusEl.textContent = 'Supabase Connected';
         listEl.innerHTML = '';
-        items.forEach((u) => {
+        (items || []).forEach((u) => {
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px]';
           row.innerHTML = `
-            <button type="button" class="truncate text-left text-white/85 hover:text-pink-300 flex-1">${u.title.replace(/</g, '&lt;')}</button>
+            <button type="button" class="truncate text-left text-white/85 hover:text-pink-300 flex-1">${String(u.title || 'Universe of Love').replace(/</g, '&lt;')}</button>
             <button type="button" aria-label="Delete" class="ml-2 text-white/40 hover:text-red-400">&times;</button>
           `;
           row.children[0].addEventListener('click', () => {
-            state.messages = u.messages.length ? u.messages : [...DEFAULT_MESSAGES];
-            state.pulseIntensity = u.pulseIntensity ?? 1.0;
-            document.getElementById('slider-pulse').value = state.pulseIntensity;
-            document.getElementById('pulse-value').textContent = `${state.pulseIntensity.toFixed(1)}x`;
-            applyTheme(u.themeIndex ?? 0);
-            renderMessagesList();
+            applyUniverseData(u);
             history.replaceState(null, '', `?id=${u.id}`);
           });
           row.children[1].addEventListener('click', async () => {
-            await fetch(`/api/universes/${u.id}`, { method: 'DELETE' });
+            await supabaseClient.from('universes').delete().eq('id', u.id);
             refreshSavedUniverses();
           });
           listEl.appendChild(row);
         });
-      } catch {
+      } catch (err) {
+        console.warn('Supabase error:', err);
         statusEl.textContent = 'Local / Hash';
       }
     }
 
-    document.getElementById('btn-save-db').addEventListener('click', async () => {
-      const titleInput = document.getElementById('input-universe-title');
-      const title = titleInput.value.trim() || 'Universe of Love';
-      try {
-        const res = await fetch('/api/universes', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title,
-            messages: state.messages,
-            themeIndex: state.themeIndex,
-            pulseIntensity: state.pulseIntensity,
-          }),
-        });
-        if (!res.ok) throw new Error('Save failed');
-        const data = await res.json();
-        const shareUrl = `${window.location.origin}${window.location.pathname}?id=${data.id}`;
-        history.replaceState(null, '', `?id=${data.id}`);
+    function showSocialShareBox(shareUrl, title) {
+      const box = document.getElementById('social-share-box');
+      const input = document.getElementById('share-url-preview');
+      if (!box || !input) return;
+      input.value = shareUrl;
+      const text = encodeURIComponent(`Lihat Universe "${title}" yang kubuat untukmu ✨`);
+      const urlEnc = encodeURIComponent(shareUrl);
+      document.getElementById('share-wa').href = `https://wa.me/?text=${text}%20${urlEnc}`;
+      document.getElementById('share-tg').href = `https://t.me/share/url?url=${urlEnc}&text=${text}`;
+      document.getElementById('share-x').href = `https://twitter.com/intent/tweet?text=${text}&url=${urlEnc}`;
+      box.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-copy-preview')?.addEventListener('click', async () => {
+      const input = document.getElementById('share-url-preview');
+      if (!input) return;
+      await navigator.clipboard.writeText(input.value).catch(() => {});
+      const btn = document.getElementById('btn-copy-preview');
+      btn.textContent = 'Tersalin!';
+      setTimeout(() => { btn.textContent = 'Salin'; }, 1500);
+    });
+
+    document.getElementById('share-native')?.addEventListener('click', async () => {
+      const shareUrl = document.getElementById('share-url-preview')?.value || window.location.href;
+      const title = document.getElementById('input-universe-title')?.value.trim() || 'Universe of Love';
+      if (navigator.share) {
+        await navigator.share({ title, text: `Lihat Universe "${title}" ✨`, url: shareUrl }).catch(() => {});
+      } else {
         await navigator.clipboard.writeText(shareUrl).catch(() => {});
-        document.getElementById('share-label').textContent = 'Saved!';
-        setTimeout(() => { document.getElementById('share-label').textContent = 'Copy'; }, 2000);
-        refreshSavedUniverses();
-      } catch {
-        syncHashFromMessages();
       }
     });
 
+    document.getElementById('input-universe-title')?.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      const entryTitle = document.getElementById('entry-title');
+      if (!entryTitle) return;
+      if (val) {
+        entryTitle.textContent = val;
+      } else {
+        entryTitle.innerHTML = 'Universe of <span class="bg-gradient-to-r from-pink-400 via-rose-300 to-orange-300 bg-clip-text text-transparent">Love</span>';
+      }
+      saveToLocalStorage();
+    });
+
+    document.getElementById('btn-save-db').addEventListener('click', async () => {
+      const titleInput = document.getElementById('input-universe-title');
+      const title = (titleInput.value.trim() || 'Universe of Love').slice(0, 60);
+      if (!supabaseClient) {
+        syncHashFromMessages();
+        const fallbackUrl = window.location.href;
+        await navigator.clipboard.writeText(fallbackUrl).catch(() => {});
+        showSocialShareBox(fallbackUrl, title);
+        return;
+      }
+      try {
+        const uid = crypto.randomUUID().slice(0, 8);
+        const { data, error } = await supabaseClient
+          .from('universes')
+          .insert({
+            id: uid,
+            title,
+            messages: state.messages,
+            photo_urls: state.customPhotoUrls,
+            theme_index: state.themeIndex,
+            pulse_intensity: state.pulseIntensity,
+          })
+          .select('id, title')
+          .single();
+
+        if (error) throw error;
+        const shareUrl = `${window.location.origin}${window.location.pathname}?id=${data.id}`;
+        history.replaceState(null, '', `?id=${data.id}`);
+        await navigator.clipboard.writeText(shareUrl).catch(() => {});
+        document.getElementById('share-label').textContent = 'Link Tersalin!';
+        setTimeout(() => { document.getElementById('share-label').textContent = 'Simpan & Salin Link'; }, 2000);
+        showSocialShareBox(shareUrl, title);
+        refreshSavedUniverses();
+      } catch (err) {
+        console.warn('Gagal menyimpan ke Supabase:', err);
+        syncHashFromMessages();
+        showSocialShareBox(window.location.href, title);
+      }
+    });
+
+    loadUniverseFromQuery();
     refreshSavedUniverses();
 
     // Home / Main View Button
@@ -1681,11 +1957,33 @@
     document.getElementById('btn-burst').addEventListener('click', triggerLoveBurst);
     renderer.domElement.addEventListener('dblclick', triggerLoveBurst);
 
+    let lastTapTime = 0;
+    renderer.domElement.addEventListener('touchend', (e) => {
+      if (e.touches.length > 0) return;
+      const now = performance.now();
+      if (now - lastTapTime < 320) {
+        triggerLoveBurst();
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
+      }
+    }, { passive: true });
+
     document.getElementById('btn-theme').addEventListener('click', () => {
       applyTheme((state.themeIndex + 1) % THEMES.length);
     });
 
-    document.getElementById('btn-audio').addEventListener('click', toggleAudio);
+    document.getElementById('btn-audio').addEventListener('click', () => {
+      if (customAudioEl) {
+        if (customAudioEl.paused) {
+          customAudioEl.play().catch(() => {});
+        } else {
+          customAudioEl.pause();
+        }
+        return;
+      }
+      toggleAudio();
+    });
     document.getElementById('btn-quick-save').addEventListener('click', () => {
       saveToLocalStorage();
       syncHashFromMessages();
@@ -1723,22 +2021,6 @@
     document.getElementById('slider-pulse').addEventListener('input', (e) => {
       state.pulseIntensity = parseFloat(e.target.value);
       document.getElementById('pulse-value').textContent = `${state.pulseIntensity.toFixed(1)}x`;
-    });
-
-    document.getElementById('btn-share').addEventListener('click', async () => {
-      saveToLocalStorage();
-      syncHashFromMessages();
-      const cleanUrl = `${window.location.origin}${window.location.pathname}`;
-      const label = document.getElementById('share-label');
-      try {
-        await navigator.clipboard.writeText(cleanUrl);
-        label.textContent = 'Clean Link Copied!';
-      } catch {
-        label.textContent = 'Ready to Share';
-      }
-      setTimeout(() => {
-        label.textContent = 'Copy';
-      }, 2000);
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -1790,9 +2072,6 @@
     loadMessagesFromHash();
     renderMessagesList();
     applyTheme(state.themeIndex);
-    if (state.customPhotos.length === 0) {
-      loadDefaultFolderPhotos();
-    }
 
     const clock = new THREE.Clock();
     let frameCount = 0;
@@ -1842,12 +2121,16 @@
         item.sprite.position.y = item.yOffset + Math.sin(elapsed * 1.2 + item.angle) * 0.22;
       }
 
-      // Orbiting Photos
+      // Orbiting Photos (Zig-zag depth + breathing pulse effect)
       for (const item of photoSprites) {
         item.angle += item.speed * dt;
-        item.sprite.position.x = Math.cos(item.angle) * item.radius;
-        item.sprite.position.z = Math.sin(item.angle) * item.radius;
-        item.sprite.position.y = item.yOffset + Math.cos(elapsed * 1.0 + item.angle) * 0.28;
+        const radialWave = Math.sin(elapsed * 0.8 + item.phase) * 0.45;
+        const r = item.radius + radialWave;
+        item.sprite.position.x = Math.cos(item.angle) * r;
+        item.sprite.position.z = Math.sin(item.angle) * r;
+        item.sprite.position.y = item.yOffset + Math.cos(elapsed * 1.15 + item.phase) * 0.35;
+        const pulseScale = 1 + Math.sin(elapsed * 1.6 + item.phase) * 0.045;
+        item.sprite.scale.set(item.baseScaleX * pulseScale, item.baseScaleY * pulseScale, 1);
       }
 
       // Subtle Starfield Parallax
@@ -1924,6 +2207,41 @@
         }
         b.geo.attributes.position.needsUpdate = true;
         b.mat.opacity = Math.max(0, b.life);
+      }
+
+      // Update Flying Hearts
+      for (let i = flyingHearts.length - 1; i >= 0; i--) {
+        const fh = flyingHearts[i];
+        fh.life -= dt * 0.25;
+        if (fh.life <= 0) {
+          scene.remove(fh.sprite);
+          fh.mat.dispose();
+          flyingHearts.splice(i, 1);
+          continue;
+        }
+        fh.sprite.position.x += (fh.vx + Math.sin(elapsed * 4 + fh.sway) * 1.2) * dt;
+        fh.sprite.position.y += fh.vy * dt;
+        fh.sprite.position.z += fh.vz * dt;
+        fh.vx *= Math.pow(0.4, dt);
+        fh.vz *= Math.pow(0.4, dt);
+        fh.mat.opacity = Math.max(0, fh.life);
+      }
+
+      // Update Falling Asteroids
+      for (let i = fallingAsteroids.length - 1; i >= 0; i--) {
+        const ast = fallingAsteroids[i];
+        ast.life -= dt * 0.25;
+        if (ast.life <= 0 || ast.line.position.y < -14) {
+          scene.remove(ast.line);
+          ast.geo.dispose();
+          ast.mat.dispose();
+          fallingAsteroids.splice(i, 1);
+          continue;
+        }
+        ast.line.position.x += ast.vx * dt;
+        ast.line.position.y += ast.vy * dt;
+        ast.line.position.z += ast.vz * dt;
+        ast.mat.opacity = Math.max(0, ast.life);
       }
 
       renderer.render(scene, camera);

@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Universe of Love — Interactive 3D Experience</title>
+  <meta name="description" content="An interactive 3D cosmos of starlight, orbiting memories, and infinite affection." />
+  <meta name="theme-color" content="#05030a" />
+
+  <!-- Open Graph / WhatsApp / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Universe of Love ✨" />
+  <meta property="og:description" content="An interactive 3D cosmos of starlight, orbiting memories, and infinite affection. Tap to enter our universe." />
+  <meta property="og:site_name" content="Universe of Love" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Universe of Love ✨" />
+  <meta name="twitter:description" content="An interactive 3D cosmos of starlight, orbiting memories, and infinite affection." />
 
   <!-- Fonts: Space Grotesk, Plus Jakarta Sans, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1489,12 +1502,10 @@
     }
 
     function syncHashFromMessages() {
-      if (state.messages.length === 0) {
-        history.replaceState(null, '', '#');
-        return;
+      // Keep URL clean without long #msg= hash; state is persisted in localStorage
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname);
       }
-      const encoded = encodeURIComponent(state.messages.join('|'));
-      history.replaceState(null, '', `#msg=${encoded}`);
     }
 
     function renderMessagesList() {
@@ -1751,16 +1762,18 @@
     });
 
     document.getElementById('btn-share').addEventListener('click', async () => {
+      saveToLocalStorage();
       syncHashFromMessages();
+      const cleanUrl = `${window.location.origin}${window.location.pathname}`;
       const label = document.getElementById('share-label');
       try {
-        await navigator.clipboard.writeText(window.location.href);
-        label.textContent = 'Link Copied!';
+        await navigator.clipboard.writeText(cleanUrl);
+        label.textContent = 'Clean Link Copied!';
       } catch {
-        label.textContent = 'URL Updated in Address Bar';
+        label.textContent = 'Ready to Share';
       }
       setTimeout(() => {
-        label.textContent = 'Copy Shareable Universe Link';
+        label.textContent = 'Copy';
       }, 2000);
     });
 
@@ -1781,10 +1794,41 @@
     // =========================================================================
     // 12. INITIALIZATION & ANIMATION LOOP
     // =========================================================================
+    function loadDefaultFolderPhotos() {
+      const folderUrls = [1, 2, 3, 4, 5, 6, 7].map((n) => `photos/${n}.jpg`);
+      const loaded = new Array(7).fill(null);
+      let remaining = folderUrls.length;
+      let anyFound = false;
+
+      folderUrls.forEach((url, idx) => {
+        const img = new Image();
+        img.onload = () => {
+          loaded[idx] = img;
+          anyFound = true;
+          remaining--;
+          if (remaining === 0 && anyFound && state.customPhotos.length === 0) {
+            state.customPhotos = loaded.filter(Boolean);
+            rebuildOrbitingPhotos();
+          }
+        };
+        img.onerror = () => {
+          remaining--;
+          if (remaining === 0 && anyFound && state.customPhotos.length === 0) {
+            state.customPhotos = loaded.filter(Boolean);
+            rebuildOrbitingPhotos();
+          }
+        };
+        img.src = url;
+      });
+    }
+
     loadFromLocalStorage();
     loadMessagesFromHash();
     renderMessagesList();
     applyTheme(state.themeIndex);
+    if (state.customPhotos.length === 0) {
+      loadDefaultFolderPhotos();
+    }
 
     const clock = new THREE.Clock();
     let frameCount = 0;

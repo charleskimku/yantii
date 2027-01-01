@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Universe of Love — Interactive 3D Experience</title>
+
+  <!-- Fonts: Space Grotesk, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --accent-primary: #ff4fa3;
+      --accent-secondary: #ff85c0;
+      --accent-ember: #ff5e3a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #05030a;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      touch-action: none;
+    }
+
+    .glass-panel {
+      background: rgba(10, 6, 18, 0.58);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .accent-glow {
+      box-shadow: 0 0 24px -4px var(--accent-primary);
+    }
+
+    /* Custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      height: 4px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--accent-primary);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Subtle scrollbar for drawer */
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-container" aria-label="Interactive 3D Universe of Love"></div>
+
+  <!-- Professional Entrance Overlay -->
+  <div
+    id="entry-overlay"
+    class="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#05030a]/80 backdrop-blur-md transition-all duration-1000 px-6 text-center"
+  >
+    <div class="max-w-lg space-y-6">
+      <div
+        id="entry-badge"
+        contenteditable="true"
+        spellcheck="false"
+        title="Click to edit"
+        class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.25em] text-pink-300/90 outline-none focus:border-pink-400/60 focus:ring-1 focus:ring-pink-400/40"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-pink-400 animate-pulse" contenteditable="false"></span>
+        <span id="entry-badge-text">A Celestial Tribute</span>
+      </div>
+
+      <h1
+        id="entry-title"
+        contenteditable="true"
+        spellcheck="false"
+        title="Click to edit"
+        class="font-display text-4xl font-bold tracking-tight text-white sm:text-6xl outline-none rounded-xl px-2 focus:ring-1 focus:ring-pink-400/40"
+      >
+        Universe of <span class="bg-gradient-to-r from-pink-400 via-rose-300 to-orange-300 bg-clip-text text-transparent">Love</span>
+      </h1>
+
+      <p
+        id="entry-subtitle"
+        contenteditable="true"
+        spellcheck="false"
+        title="Click to edit"
+        class="mx-auto max-w-md text-sm leading-relaxed text-white/65 sm:text-base outline-none rounded-xl px-2 focus:ring-1 focus:ring-pink-400/40"
+      >
+        An interactive 3D cosmos of starlight, orbiting memories, and infinite affection. Put on your headphones for the full experience.
+      </p>
+
+      <div class="pt-2">
+        <button
+          id="btn-enter"
+          type="button"
+          class="group relative inline-flex items-center gap-3 overflow-hidden rounded-full px-8 py-4 font-display text-sm font-semibold tracking-wider text-white uppercase transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-pink-400/60"
+          style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-ember)); box-shadow: 0 0 36px -4px var(--accent-primary);"
+        >
+          <span id="entry-btn-text">Enter Our Universe</span>
+          <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WebGL Fallback -->
+  <div id="webgl-fallback" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6 bg-[#05030a]">
+    <div class="glass-panel max-w-md rounded-2xl p-8 text-center">
+      <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-pink-500/20 text-pink-400">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+      </div>
+      <h2 class="font-display text-xl font-semibold text-white">WebGL Unavailable</h2>
+      <p class="mt-2 text-sm text-white/65">
+        Your browser or device does not support hardware-accelerated WebGL. Please enable WebGL or try a modern browser to experience Universe of Love.
+      </p>
+    </div>
+  </div>
+
+  <!-- Top-Left HUD: Title Badge & Telemetry Pill -->
+  <header class="pointer-events-none fixed top-4 left-4 right-4 z-20 flex items-start justify-between gap-3 sm:top-6 sm:left-6 sm:right-6">
+    <div class="pointer-events-auto flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div class="glass-panel flex items-center gap-3 rounded-full px-4 py-2">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" style="background-color: var(--accent-primary);"></span>
+          <span class="relative inline-flex h-2.5 w-2.5 rounded-full" style="background-color: var(--accent-primary);"></span>
+        </span>
+        <h1 class="font-display text-sm font-semibold tracking-wide text-white sm:text-base">
+          UNIVERSE OF LOVE
+        </h1>
+        <span class="hidden border-l border-white/15 pl-3 font-mono text-[11px] uppercase tracking-widest text-white/50 sm:inline">
+          3D WebGL
+        </span>
+      </div>
+
+      <!-- Toggleable Telemetry Pill -->
+      <button
+        id="telemetry-toggle"
+        type="button"
+        title="Toggle FPS & particle telemetry"
+        class="glass-panel flex items-center gap-2.5 rounded-full px-3.5 py-2 font-mono text-[11px] text-white/75 transition hover:border-white/25 hover:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+      >
+        <span id="telemetry-text">60 FPS · 18.5K PTS</span>
+      </button>
+    </div>
+
+    <!-- Subtle interaction hint -->
+    <div class="glass-panel hidden rounded-full px-3.5 py-2 font-mono text-[11px] text-white/55 md:block">
+      Drag to orbit · Scroll to zoom · Double-click to burst
+    </div>
+  </header>
+
+  <!-- Bottom-Center Floating Glass Dock -->
+  <nav
+    aria-label="Scene controls"
+    class="fixed bottom-4 left-1/2 z-20 max-w-[calc(100vw-1.25rem)] -translate-x-1/2 sm:bottom-7"
+  >
+    <div class="glass-panel flex items-center gap-1 overflow-x-auto rounded-full p-1.5 sm:gap-2 sm:px-2.5 sm:py-2">
+      <!-- Home / Main View -->
+      <button
+        id="btn-home"
+        type="button"
+        aria-label="Return to main view"
+        title="Main View"
+        class="flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-white/85 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+      >
+        <svg class="h-4 w-4 text-pink-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+        </svg>
+        <span class="hidden sm:inline">Home</span>
+      </button>
+
+      <!-- Play / Pause Orbit -->
+      <button
+        id="btn-orbit"
+        type="button"
+        aria-label="Pause or resume orbit"
+        title="Play / Pause Orbit"
+        class="flex h-9 items-center gap-2 rounded-full px-3 text-xs font-medium text-white/85 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+      >
+        <svg id="icon-pause" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+        </svg>
+        <svg id="icon-play" class="hidden h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <span class="hidden sm:inline">Orbit</span>
+      </button>
+
+      <!-- Burst Love -->
+      <button
+        id="btn-burst"
+        type="button"
+        aria-label="Trigger love particle burst"
+        title="Burst Love (or double-click canvas)"
+        class="flex h-9 items-center gap-2 rounded-full px-3.5 text-xs font-semibold text-white transition hover:brightness-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-orange-400/60"
+        style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-ember)); box-shadow: 0 0 20px -4px var(--accent-primary);"
+      >
+        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+        <span>Burst Love</span>
+      </button>
+
+      <div class="h-5 w-px bg-white/12"></div>
+
+      <!-- Theme Switcher -->
+      <button
+        id="btn-theme"
+        type="button"
+        aria-label="Switch color theme"
+        title="Switch Theme"
+        class="flex h-9 items-center gap-2 rounded-full px-3 text-xs font-medium text-white/85 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+      >
+        <span id="theme-dot" class="h-2.5 w-2.5 rounded-full" style="background-color: var(--accent-primary);"></span>
+        <span id="theme-label" class="hidden md:inline">Rose Nebula</span>
+      </button>
+
+      <!-- Ambient Synth Toggle -->
+      <button
+        id="btn-audio"
+        type="button"
+        aria-label="Toggle ambient synth pad"
+        title="Ambient Synth (Off)"
+        class="flex h-9 items-center gap-2 rounded-full px-3 text-xs font-medium text-white/70 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+      >
+        <svg id="icon-audio-off" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+        </svg>
+        <svg id="icon-audio-on" class="hidden h-4 w-4 text-pink-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+        </svg>
+        <span class="hidden lg:inline">Synth</span>
+      </button>
+
+      <!-- Save State -->
+      <button
+        id="btn-quick-save"
+        type="button"
+        aria-label="Save universe state"
+        title="Save Universe"
+        class="flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-white/85 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+      >
+        <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+        </svg>
+        <span id="quick-save-label" class="hidden sm:inline">Save</span>
+      </button>
+
+      <!-- Studio Drawer Toggle -->
+      <button
+        id="btn-drawer"
+        type="button"
+        aria-expanded="false"
+        aria-controls="studio-drawer"
+        title="Open Studio Drawer"
+        class="flex h-9 items-center gap-2 rounded-full bg-white/8 px-3 text-xs font-medium text-white transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+      >
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+        </svg>
+        <span class="hidden sm:inline">Studio</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Collapsible Studio Drawer (Right on desktop, Bottom sheet on mobile) -->
+  <aside
+    id="studio-drawer"
+    aria-label="Studio customization drawer"
+    class="glass-panel fixed bottom-20 right-4 left-4 z-30 flex max-h-[65vh] translate-y-6 flex-col rounded-2xl p-5 opacity-0 pointer-events-none transition-all duration-300 sm:left-auto sm:top-20 sm:bottom-auto sm:right-6 sm:w-88 sm:max-h-[calc(100vh-10rem)] sm:translate-y-0 sm:translate-x-6"
+  >
+    <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+      <div>
+        <h2 class="font-display text-sm font-semibold tracking-wide text-white">STUDIO CONTROLS</h2>
+        <p class="text-[11px] text-white/50">Customize messages &amp; heart dynamics</p>
+      </div>
+      <button
+        id="btn-close-drawer"
+        type="button"
+        aria-label="Close studio drawer"
+        class="rounded-full p-1.5 text-white/60 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+      >
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="custom-scroll mt-4 flex-1 space-y-5 overflow-y-auto pr-1">
+      <!-- Add Orbiting Message -->
+      <div>
+        <label for="input-message" class="block font-mono text-[11px] uppercase tracking-wider text-white/60">
+          Add Orbiting Message
+        </label>
+        <form id="form-message" class="mt-2 flex gap-2">
+          <input
+            id="input-message"
+            type="text"
+            maxlength="32"
+            placeholder="e.g. YOU ARE MY UNIVERSE"
+            class="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-xs text-white placeholder-white/35 focus:border-pink-400/60 focus:outline-none focus:ring-1 focus:ring-pink-400/40"
+          />
+          <button
+            type="submit"
+            class="shrink-0 rounded-xl bg-white/12 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+          >
+            Add
+          </button>
+        </form>
+      </div>
+
+      <!-- Active Messages List -->
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-white/60">
+            Active Orbiting Phrases (<span id="msg-count">0</span>)
+          </span>
+          <button
+            id="btn-reset-messages"
+            type="button"
+            class="font-mono text-[11px] text-pink-400/85 transition hover:text-pink-300 focus:outline-none"
+          >
+            Reset Defaults
+          </button>
+        </div>
+        <div id="messages-list" class="mt-2 flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Heart Pulse Intensity -->
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="slider-pulse" class="font-mono text-[11px] uppercase tracking-wider text-white/60">
+            Heart Pulse Intensity
+          </label>
+          <span id="pulse-value" class="font-mono text-[11px] text-white/80">1.0x</span>
+        </div>
+        <input
+          id="slider-pulse"
+          type="range"
+          min="0"
+          max="2.2"
+          step="0.1"
+          value="1.0"
+          class="mt-2.5 w-full"
+        />
+      </div>
+
+      <!-- Orbiting Photos -->
+      <div class="border-t border-white/10 pt-4">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-white/60">
+            Orbiting Photos (<span id="photo-count">7</span>)
+          </span>
+          <button
+            id="btn-reset-photos"
+            type="button"
+            class="font-mono text-[11px] text-pink-400/85 transition hover:text-pink-300 focus:outline-none"
+          >
+            Reset
+          </button>
+        </div>
+        <label
+          for="input-photos"
+          class="mt-2.5 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-white/5 px-4 py-2.5 text-xs font-medium text-white/80 transition hover:border-pink-400/50 hover:bg-white/10"
+        >
+          <svg class="h-4 w-4 text-pink-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
+          <span>Upload Custom Photos</span>
+          <input id="input-photos" type="file" accept="image/*" multiple class="hidden" />
+        </label>
+        <label
+          for="input-video"
+          class="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-white/5 px-4 py-2.5 text-xs font-medium text-white/80 transition hover:border-pink-400/50 hover:bg-white/10"
+        >
+          <svg class="h-4 w-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span id="video-label">Upload Orbiting Video</span>
+          <input id="input-video" type="file" accept="video/*" class="hidden" />
+        </label>
+      </div>
+
+      <!-- Shareable URL & SQLite CRUD -->
+      <div class="border-t border-white/10 pt-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-white/60">
+            Save &amp; Share (SQLite)
+          </span>
+          <span id="db-status" class="font-mono text-[10px] text-white/45">Local / Hash</span>
+        </div>
+
+        <input
+          id="input-universe-title"
+          type="text"
+          maxlength="48"
+          placeholder="Universe title (e.g. For My Love)"
+          class="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-xs text-white placeholder-white/35 focus:border-pink-400/60 focus:outline-none focus:ring-1 focus:ring-pink-400/40"
+        />
+
+        <div class="flex gap-2">
+          <button
+            id="btn-save-db"
+            type="button"
+            class="flex-1 rounded-xl px-3 py-2 text-xs font-semibold text-white transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+            style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-ember));"
+          >
+            Save &amp; Get Link
+          </button>
+          <button
+            id="btn-share"
+            type="button"
+            class="rounded-xl border border-white/12 bg-white/8 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/14 focus:outline-none focus:ring-2 focus:ring-pink-400/50"
+          >
+            <span id="share-label">Copy</span>
+          </button>
+        </div>
+
+        <div id="saved-universes-list" class="max-h-28 space-y-1.5 overflow-y-auto custom-scroll pt-1"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Three.js Application -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. CONFIGURATION & THEMES
+    // =========================================================================
+    const THEMES = [
+      {
+        name: 'Rose Nebula',
+        primary: '#ff4fa3',
+        secondary: '#ff85c0',
+        ember: '#ff5e3a',
+        coreInner: '#ffd6eb',
+        coreOuter: '#5b1448',
+        ringColor: '#ff70b8',
+      },
+      {
+        name: 'Crimson Ember',
+        primary: '#ff3b5c',
+        secondary: '#ff8b60',
+        ember: '#ffaa33',
+        coreInner: '#ffe0d6',
+        coreOuter: '#590d1f',
+        ringColor: '#ff5e3a',
+      },
+      {
+        name: 'Violet Aurora',
+        primary: '#b86bff',
+        secondary: '#6ce5ff',
+        ember: '#ff4fa3',
+        coreInner: '#e8dcff',
+        coreOuter: '#251254',
+        ringColor: '#9b5cff',
+      },
+    ];
+
+    const DEFAULT_MESSAGES = [
+      'MI AMOR ETERNO ∞',
+      'HAPPY BIRTHDAY',
+      'FOREVER & ALWAYS',
+      'ERES MAGIA',
+      'TE ADORO',
+      'MY UNIVERSE',
+      'SIEMPRE JUNTOS',
+      'PURE STARLIGHT',
+    ];
+
+    const state = {
+      entered: false,
+      themeIndex: 0,
+      autoRotate: true,
+      userDragging: false,
+      pulseIntensity: 1.0,
+      showTelemetry: true,
+      drawerOpen: false,
+      audioEnabled: false,
+      messages: [...DEFAULT_MESSAGES],
+      customPhotos: [],
+      customPhotoUrls: [],
+      pointerNDC: new THREE.Vector2(0, 0),
+    };
+
+    // =========================================================================
+    // 2. WEBGL SUPPORT CHECK & RENDERER SETUP
+    // =========================================================================
+    function isWebGLAvailable() {
+      try {
+        const canvas = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+      } catch {
+        return false;
+      }
+    }
+
+    if (!isWebGLAvailable()) {
+      document.getElementById('webgl-fallback').classList.remove('hidden');
+      throw new Error('WebGL is not supported.');
+    }
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#05030a');
+    scene.fog = new THREE.FogExp2('#05030a', 0.011);
+
+    const isPortrait = window.innerWidth < window.innerHeight;
+    const camera = new THREE.PerspectiveCamera(isPortrait ? 65 : 52, window.innerWidth / window.innerHeight, 0.1, 300);
+    camera.position.set(0, 12.5, isPortrait ? 34 : 29);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.minDistance = 10;
+    controls.maxDistance = 62;
+    controls.minPolarAngle = 0.25;
+    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.65;
+    controls.target.set(0, 2.2, 0);
+
+    controls.addEventListener('start', () => {
+      state.userDragging = true;
+    });
+    controls.addEventListener('end', () => {
+      state.userDragging = false;
+    });
+
+    // =========================================================================
+    // 3. PROCEDURAL CANVAS TEXTURES (ZERO EXTERNAL ASSETS)
+    // =========================================================================
+    function createGlowSpriteTexture(innerColor = 'rgba(255,255,255,1)', midColor = 'rgba(255,120,190,0.45)') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.28, midColor);
+      grad.addColorStop(0.65, 'rgba(255, 79, 163, 0.08)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createMessageTexture(text, accentHex) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const fontSize = 42;
+      ctx.font = `600 ${fontSize}px "Space Grotesk", sans-serif`;
+      const metrics = ctx.measureText(text);
+      const padX = 48;
+      const width = Math.min(1024, Math.ceil(metrics.width + padX * 2));
+      const height = 110;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      // Re-apply font after resize
+      ctx.font = `600 ${fontSize}px "Space Grotesk", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Soft outer glow
+      ctx.shadowColor = accentHex;
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(text, width / 2, height / 2);
+
+      // Crisp core pass
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = '#fff5fa';
+      ctx.fillText(text, width / 2, height / 2);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.minFilter = THREE.LinearFilter;
+      tex.needsUpdate = true;
+      return { tex, aspect: width / height };
+    }
+
+    const softGlowTexture = createGlowSpriteTexture();
+
+    // =========================================================================
+    // 4. SPIRAL GALAXY & EVENT HORIZON CORE
+    // =========================================================================
+    const GALAXY_COUNT = 13500;
+    const galaxyGroup = new THREE.Group();
+    scene.add(galaxyGroup);
+
+    const galaxyGeo = new THREE.BufferGeometry();
+    const galaxyPositions = new Float32Array(GALAXY_COUNT * 3);
+    const galaxyColors = new Float32Array(GALAXY_COUNT * 3);
+    const galaxySeeds = new Float32Array(GALAXY_COUNT); // radius normalized for re-theming
+
+    const ARMS = 5;
+    const GALAXY_RADIUS = 20;
+
+    for (let i = 0; i < GALAXY_COUNT; i++) {
+      const i3 = i * 3;
+      const rNorm = Math.pow(Math.random(), 1.65);
+      const radius = 1.6 + rNorm * GALAXY_RADIUS;
+      galaxySeeds[i] = rNorm;
+
+      const armAngle = ((i % ARMS) / ARMS) * Math.PI * 2;
+      const spinAngle = radius * 0.42;
+      const scatter = (Math.random() - 0.5) * (0.45 + rNorm * 1.45);
+      const angle = armAngle + spinAngle + scatter;
+
+      const ySpread = (Math.random() - 0.5) * (1.2 - rNorm * 0.85) * 0.8;
+
+      galaxyPositions[i3] = Math.cos(angle) * radius;
+      galaxyPositions[i3 + 1] = ySpread;
+      galaxyPositions[i3 + 2] = Math.sin(angle) * radius;
+    }
+
+    galaxyGeo.setAttribute('position', new THREE.BufferAttribute(galaxyPositions, 3));
+    galaxyGeo.setAttribute('color', new THREE.BufferAttribute(galaxyColors, 3));
+
+    const galaxyMat = new THREE.PointsMaterial({
+      size: 0.24,
+      map: softGlowTexture,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+
+    const galaxyPoints = new THREE.Points(galaxyGeo, galaxyMat);
+    galaxyGroup.add(galaxyPoints);
+
+    // Dark Event Horizon Core
+    const eventHorizon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.35, 32, 32),
+      new THREE.MeshBasicMaterial({ color: 0x020105 })
+    );
+    galaxyGroup.add(eventHorizon);
+
+    // Tilted Accretion / Photon Ring
+    const photonRingGeo = new THREE.RingGeometry(1.45, 2.55, 64);
+    const photonRingMat = new THREE.MeshBasicMaterial({
+      color: THEMES[0].ringColor,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const photonRing = new THREE.Mesh(photonRingGeo, photonRingMat);
+    photonRing.rotation.x = Math.PI * 0.44;
+    photonRing.rotation.y = 0.18;
+    galaxyGroup.add(photonRing);
+
+    // =========================================================================
+    // 5. FLOATING 3D PARAMETRIC HEART
+    // =========================================================================
+    const HEART_COUNT = 3400;
+    const heartGroup = new THREE.Group();
+    heartGroup.position.set(0, 6.2, 0);
+    scene.add(heartGroup);
+
+    const heartGeo = new THREE.BufferGeometry();
+    const heartPositions = new Float32Array(HEART_COUNT * 3);
+    const heartColors = new Float32Array(HEART_COUNT * 3);
+
+    for (let i = 0; i < HEART_COUNT; i++) {
+      const i3 = i * 3;
+      const t = Math.random() * Math.PI * 2;
+      // Parametric heart curve
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+
+      // Volumetric shell + inner core layering
+      const shell = Math.random() < 0.72 ? 0.85 + Math.random() * 0.18 : Math.random() * 0.85;
+      const scale = 0.23 * shell;
+      const zDepth = (Math.random() - 0.5) * 2.2 * (1.0 - shell * 0.35);
+
+      heartPositions[i3] = hx * scale + (Math.random() - 0.5) * 0.18;
+      heartPositions[i3 + 1] = hy * scale + (Math.random() - 0.5) * 0.18;
+      heartPositions[i3 + 2] = zDepth;
+    }
+
+    heartGeo.setAttribute('position', new THREE.BufferAttribute(heartPositions, 3));
+    heartGeo.setAttribute('color', new THREE.BufferAttribute(heartColors, 3));
+
+    const heartMat = new THREE.PointsMaterial({
+      size: 0.28,
+      map: softGlowTexture,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+
+    const heartPoints = new THREE.Points(heartGeo, heartMat);
+    heartGroup.add(heartPoints);
+
+    // =========================================================================
+    // 6. STARFIELD & AMBIENT DUST
+    // =========================================================================
+    const STAR_COUNT = 2400;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(STAR_COUNT * 3);
+    const starCol = new Float32Array(STAR_COUNT * 3);
+
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const i3 = i * 3;
+      const r = 38 + Math.random() * 95;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+
+      starPos[i3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      starPos[i3 + 2] = r * Math.cos(phi);
+
+      // Soft cyan-white & warm starlight highlights
+      const tint = Math.random();
+      if (tint < 0.7) {
+        starCol[i3] = 0.85; starCol[i3 + 1] = 0.93; starCol[i3 + 2] = 1.0;
+      } else {
+        starCol[i3] = 1.0; starCol[i3 + 1] = 0.82; starCol[i3 + 2] = 0.92;
+      }
+    }
+
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+
+    const starField = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({
+        size: 0.42,
+        map: softGlowTexture,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    scene.add(starField);
+
+    // =========================================================================
+    // 6B. LUXURY AMBIENT MINI-HEARTS & SHOOTING STARS
+    // =========================================================================
+    const miniHeartsGroup = new THREE.Group();
+    scene.add(miniHeartsGroup);
+    const miniHearts = [];
+
+    function createMiniHeartTexture(colorHex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.shadowColor = colorHex;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = colorHex;
+      ctx.font = '34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('♥', 32, 34);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const miniHeartTex = createMiniHeartTexture('#ff85c0');
+    for (let i = 0; i < 36; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: miniHeartTex,
+        transparent: true,
+        opacity: 0.55 + Math.random() * 0.35,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const sprite = new THREE.Sprite(mat);
+      const r = 6 + Math.random() * 18;
+      const angle = Math.random() * Math.PI * 2;
+      const y = (Math.random() - 0.3) * 10;
+      const s = 0.45 + Math.random() * 0.55;
+      sprite.scale.set(s, s, 1);
+      sprite.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+      miniHeartsGroup.add(sprite);
+      miniHearts.push({ sprite, r, angle, y, speed: 0.05 + Math.random() * 0.12 });
+    }
+
+    // Shooting Stars
+    const shootingStars = [];
+    function spawnShootingStar() {
+      const geo = new THREE.BufferGeometry();
+      const start = new THREE.Vector3(
+        (Math.random() - 0.5) * 60,
+        14 + Math.random() * 18,
+        -25 - Math.random() * 20
+      );
+      const dir = new THREE.Vector3(1.2 + Math.random(), -0.6 - Math.random() * 0.5, 0.5).normalize();
+      const end = start.clone().add(dir.clone().multiplyScalar(4.5));
+      geo.setFromPoints([start, end]);
+      const mat = new THREE.LineBasicMaterial({
+        color: 0xffd6eb,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+      });
+      const line = new THREE.Line(geo, mat);
+      scene.add(line);
+      shootingStars.push({ line, geo, mat, dir, speed: 32, life: 1.0 });
+    }
+
+    // =========================================================================
+    // 7. ORBITING LOVE MESSAGES
+    // =========================================================================
+    const messagesGroup = new THREE.Group();
+    scene.add(messagesGroup);
+    let messageSprites = [];
+
+    function rebuildOrbitingMessages() {
+      // Dispose old sprites & textures
+      for (const item of messageSprites) {
+        messagesGroup.remove(item.sprite);
+        item.sprite.material.map.dispose();
+        item.sprite.material.dispose();
+      }
+      messageSprites = [];
+
+      const theme = THEMES[state.themeIndex];
+      const count = state.messages.length;
+      if (count === 0) return;
+
+      state.messages.forEach((msg, idx) => {
+        const { tex, aspect } = createMessageTexture(msg.toUpperCase(), theme.primary);
+        const mat = new THREE.SpriteMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 0.92,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        const sprite = new THREE.Sprite(mat);
+
+        const ringIndex = idx % 2;
+        const radius = ringIndex === 0 ? 11.5 : 16.5;
+        const angle = (idx / count) * Math.PI * 2;
+        const yOffset = (ringIndex === 0 ? 1.4 : 0.4) + Math.sin(idx * 1.7) * 0.9;
+        const speed = ringIndex === 0 ? 0.14 : -0.09;
+
+        const baseHeight = 1.45;
+        sprite.scale.set(baseHeight * aspect, baseHeight, 1);
+        sprite.position.set(Math.cos(angle) * radius, yOffset, Math.sin(angle) * radius);
+
+        messagesGroup.add(sprite);
+        messageSprites.push({ sprite, radius, angle, yOffset, speed });
+      });
+    }
+
+    // =========================================================================
+    // 7B. ORBITING 3D PHOTO FRAMES
+    // =========================================================================
+    const photosGroup = new THREE.Group();
+    scene.add(photosGroup);
+    let photoSprites = [];
+
+    function createFramedPhotoTexture(sourceImage, captionText, accentHex) {
+      const w = 640;
+      const h = 760;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      // Outer subtle glow & glass frame
+      ctx.save();
+      ctx.shadowColor = accentHex;
+      ctx.shadowBlur = 32;
+      ctx.fillStyle = 'rgba(18, 12, 28, 0.94)';
+      ctx.beginPath();
+      ctx.roundRect(24, 24, w - 48, h - 48, 36);
+      ctx.fill();
+      ctx.restore();
+
+      // Razor-thin border
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(24, 24, w - 48, h - 48, 36);
+      ctx.stroke();
+
+      // Photo area
+      const px = 48;
+      const py = 48;
+      const pw = w - 96;
+      const ph = w - 96;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 22);
+      ctx.clip();
+
+      if (sourceImage) {
+        // Cover-fit user image
+        const imgAspect = sourceImage.width / sourceImage.height;
+        const boxAspect = pw / ph;
+        let sx = 0, sy = 0, sw = sourceImage.width, sh = sourceImage.height;
+        if (imgAspect > boxAspect) {
+          sw = sourceImage.height * boxAspect;
+          sx = (sourceImage.width - sw) / 2;
+        } else {
+          sh = sourceImage.width / boxAspect;
+          sy = (sourceImage.height - sh) / 2;
+        }
+        ctx.drawImage(sourceImage, sx, sy, sw, sh, px, py, pw, ph);
+      } else {
+        // Procedural cosmic art card
+        const grad = ctx.createLinearGradient(px, py, px + pw, py + ph);
+        grad.addColorStop(0, '#1a0b2e');
+        grad.addColorStop(0.5, accentHex);
+        grad.addColorStop(1, '#0d0618');
+        ctx.fillStyle = grad;
+        ctx.fillRect(px, py, pw, ph);
+
+        // Subtle starlight dots
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        for (let s = 0; s < 22; s++) {
+          const rx = px + Math.random() * pw;
+          const ry = py + Math.random() * ph;
+          ctx.beginPath();
+          ctx.arc(rx, ry, Math.random() * 2 + 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Minimalist heart emblem
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.font = '48px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♥', px + pw / 2, py + ph / 2);
+      }
+      ctx.restore();
+
+      // Caption
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.font = '600 34px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(captionText, w / 2, h - 76);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function rebuildOrbitingPhotos() {
+      for (const item of photoSprites) {
+        photosGroup.remove(item.sprite);
+        item.sprite.material.map.dispose();
+        item.sprite.material.dispose();
+      }
+      photoSprites = [];
+
+      const theme = THEMES[state.themeIndex];
+      const defaultCaptions = ['STARLIGHT', 'ETERNAL', 'MEMORIES', 'COSMOS', 'FOREVER', 'MAGIC', 'MY HEART'];
+      const items = state.customPhotos.length > 0
+        ? state.customPhotos.map((img, i) => ({ img, caption: `MEMORY #${i + 1}` }))
+        : defaultCaptions.map((caption) => ({ img: null, caption }));
+
+      document.getElementById('photo-count').textContent = items.length;
+
+      items.forEach((entry, idx) => {
+        const tex = createFramedPhotoTexture(entry.img, entry.caption, theme.primary);
+        const mat = new THREE.SpriteMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 1.0,
+          toneMapped: false,
+          depthWrite: false,
+        });
+        const sprite = new THREE.Sprite(mat);
+
+        const radius = 14.0;
+        const angle = (idx / items.length) * Math.PI * 2 + 0.4;
+        const yOffset = 2.6 + Math.sin(idx * 2.1) * 1.1;
+        const speed = 0.085;
+
+        sprite.scale.set(2.35, 2.79, 1);
+        sprite.position.set(Math.cos(angle) * radius, yOffset, Math.sin(angle) * radius);
+
+        photosGroup.add(sprite);
+        photoSprites.push({ sprite, radius, angle, yOffset, speed });
+      });
+    }
+
+    // =========================================================================
+    // 7C. ORBITING 3D VIDEO FRAME
+    // =========================================================================
+    const videoGroup = new THREE.Group();
+    scene.add(videoGroup);
+    let activeVideoEl = null;
+    let activeVideoMesh = null;
+
+    function setOrbitingVideo(fileUrl) {
+      if (activeVideoMesh) {
+        videoGroup.remove(activeVideoMesh);
+        activeVideoMesh.material.map?.dispose();
+        activeVideoMesh.material.dispose();
+        activeVideoMesh.geometry.dispose();
+        activeVideoMesh = null;
+      }
+      if (activeVideoEl) {
+        activeVideoEl.pause();
+        activeVideoEl.src = '';
+        activeVideoEl = null;
+      }
+
+      const video = document.createElement('video');
+      video.src = fileUrl;
+      video.loop = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.crossOrigin = 'anonymous';
+      video.play().catch(() => {});
+      activeVideoEl = video;
+
+      const videoTex = new THREE.VideoTexture(video);
+      videoTex.minFilter = THREE.LinearFilter;
+      videoTex.magFilter = THREE.LinearFilter;
+
+      const geo = new THREE.PlaneGeometry(3.6, 2.2);
+      const mat = new THREE.MeshBasicMaterial({
+        map: videoTex,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.96,
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(0, 3.8, -12.5);
+      videoGroup.add(mesh);
+      activeVideoMesh = mesh;
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE LOVE BURST & FLOWER BLOOM ON CLICK
+    // =========================================================================
+    const bursts = [];
+
+    function triggerLoveBurst() {
+      const count = 240;
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      const vel = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+
+      const theme = THEMES[state.themeIndex];
+      const c1 = new THREE.Color(theme.primary);
+      const c2 = new THREE.Color(theme.ember);
+
+      for (let i = 0; i < count; i++) {
+        const i3 = i * 3;
+        pos[i3] = heartGroup.position.x;
+        pos[i3 + 1] = heartGroup.position.y;
+        pos[i3 + 2] = heartGroup.position.z;
+
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const speed = 7 + Math.random() * 14;
+
+        vel[i3] = Math.sin(phi) * Math.cos(theta) * speed;
+        vel[i3 + 1] = Math.sin(phi) * Math.sin(theta) * speed * 0.75;
+        vel[i3 + 2] = Math.cos(phi) * speed;
+
+        const mixed = c1.clone().lerp(c2, Math.random());
+        col[i3] = mixed.r;
+        col[i3 + 1] = mixed.g;
+        col[i3 + 2] = mixed.b;
+      }
+
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.45,
+        map: softGlowTexture,
+        vertexColors: true,
+        transparent: true,
+        opacity: 1,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+
+      const points = new THREE.Points(geo, mat);
+      scene.add(points);
+      bursts.push({ points, geo, mat, vel, life: 1.0 });
+    }
+
+    // Flower Bloom Animation on Click
+    const flowers = [];
+    function createFlowerTexture(accentHex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.translate(64, 64);
+
+      const petals = 6;
+      for (let i = 0; i < petals; i++) {
+        ctx.save();
+        ctx.rotate((i / petals) * Math.PI * 2);
+        const grad = ctx.createRadialGradient(0, -24, 2, 0, -24, 26);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.5, accentHex);
+        grad.addColorStop(1, 'rgba(255, 79, 163, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, -26, 13, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = '#fff5c0';
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function triggerFlowerBloom(clientX, clientY) {
+      const ndc = new THREE.Vector2(
+        (clientX / window.innerWidth) * 2 - 1,
+        -(clientY / window.innerHeight) * 2 + 1
+      );
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(ndc, camera);
+      const spawnPos = raycaster.ray.origin.clone().add(raycaster.ray.direction.clone().multiplyScalar(18));
+
+      const theme = THEMES[state.themeIndex];
+      const tex = createFlowerTexture(theme.primary);
+      const mat = new THREE.SpriteMaterial({
+        map: tex,
+        transparent: true,
+        opacity: 1,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const sprite = new THREE.Sprite(mat);
+      sprite.position.copy(spawnPos);
+      sprite.scale.set(0.2, 0.2, 1);
+      scene.add(sprite);
+
+      flowers.push({
+        sprite,
+        mat,
+        tex,
+        life: 1.0,
+        spin: (Math.random() - 0.5) * 2.5,
+      });
+    }
+
+    // =========================================================================
+    // 9. THEME APPLICATION
+    // =========================================================================
+    function applyTheme(index) {
+      state.themeIndex = index;
+      const theme = THEMES[index];
+
+      // Update CSS variables
+      document.documentElement.style.setProperty('--accent-primary', theme.primary);
+      document.documentElement.style.setProperty('--accent-secondary', theme.secondary);
+      document.documentElement.style.setProperty('--accent-ember', theme.ember);
+
+      document.getElementById('theme-label').textContent = theme.name;
+
+      // Recolor galaxy
+      const cInner = new THREE.Color(theme.coreInner);
+      const cMid = new THREE.Color(theme.primary);
+      const cOuter = new THREE.Color(theme.coreOuter);
+      const gColors = galaxyGeo.attributes.color.array;
+
+      for (let i = 0; i < GALAXY_COUNT; i++) {
+        const i3 = i * 3;
+        const rNorm = galaxySeeds[i];
+        const col = rNorm < 0.35
+          ? cInner.clone().lerp(cMid, rNorm / 0.35)
+          : cMid.clone().lerp(cOuter, (rNorm - 0.35) / 0.65);
+
+        gColors[i3] = col.r;
+        gColors[i3 + 1] = col.g;
+        gColors[i3 + 2] = col.b;
+      }
+      galaxyGeo.attributes.color.needsUpdate = true;
+
+      // Recolor heart
+      const hColors = heartGeo.attributes.color.array;
+      const h1 = new THREE.Color(theme.primary);
+      const h2 = new THREE.Color(theme.secondary);
+      for (let i = 0; i < HEART_COUNT; i++) {
+        const i3 = i * 3;
+        const mixed = h1.clone().lerp(h2, Math.random());
+        hColors[i3] = mixed.r;
+        hColors[i3 + 1] = mixed.g;
+        hColors[i3 + 2] = mixed.b;
+      }
+      heartGeo.attributes.color.needsUpdate = true;
+
+      photonRingMat.color.set(theme.ringColor);
+      rebuildOrbitingMessages();
+      rebuildOrbitingPhotos();
+    }
+
+    // =========================================================================
+    // 10. WEB AUDIO API ROMANTIC MELODY & PAD (OFF BY DEFAULT)
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let melodyTimer = null;
+
+    function playRomanticNote(freq, duration = 2.2, volume = 0.06, type = 'sine') {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1100, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function startRomanticLoop() {
+      // Romantic progression: Cmaj7 -> Am7 -> Fmaj7 -> G6
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88, 523.25], // Cmaj7 + C5
+        [220.00, 261.63, 329.63, 392.00, 440.00], // Am7 + A4
+        [174.61, 220.00, 261.63, 329.63, 349.23], // Fmaj7 + F4
+        [196.00, 246.94, 293.66, 329.63, 392.00], // G6 + G4
+      ];
+      let step = 0;
+
+      const tick = () => {
+        if (!state.audioEnabled) return;
+        const chord = chords[Math.floor(step / 4) % chords.length];
+        if (step % 4 === 0) {
+          // Warm pad chord
+          chord.slice(0, 3).forEach((f) => playRomanticNote(f * 0.5, 4.2, 0.045, 'triangle'));
+        }
+        // Gentle romantic arpeggio note
+        const note = chord[step % chord.length];
+        playRomanticNote(note, 2.0, 0.05, 'sine');
+        step++;
+        melodyTimer = setTimeout(tick, 950);
+      };
+      tick();
+    }
+
+    function toggleAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0;
+        masterGain.connect(audioCtx.destination);
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      state.audioEnabled = !state.audioEnabled;
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.linearRampToValueAtTime(state.audioEnabled ? 0.85 : 0.0, now + 0.6);
+
+      if (state.audioEnabled) {
+        clearTimeout(melodyTimer);
+        startRomanticLoop();
+      } else {
+        clearTimeout(melodyTimer);
+      }
+
+      document.getElementById('icon-audio-off').classList.toggle('hidden', state.audioEnabled);
+      document.getElementById('icon-audio-on').classList.toggle('hidden', !state.audioEnabled);
+      document.getElementById('btn-audio').title = state.audioEnabled ? 'Romantic Music (On)' : 'Romantic Music (Off)';
+    }
+
+    // =========================================================================
+    // 11. URL HASH STATE, LOCALSTORAGE & STUDIO DRAWER UI
+    // =========================================================================
+    const STORAGE_KEY = 'universe_of_love_saved_v1';
+
+    function saveToLocalStorage() {
+      try {
+        const payload = {
+          messages: state.messages,
+          themeIndex: state.themeIndex,
+          pulseIntensity: state.pulseIntensity,
+          customPhotoUrls: state.customPhotoUrls,
+          entryBadge: document.getElementById('entry-badge-text')?.innerText || '',
+          entryTitle: document.getElementById('entry-title')?.innerHTML || '',
+          entrySubtitle: document.getElementById('entry-subtitle')?.innerText || '',
+          entryBtn: document.getElementById('entry-btn-text')?.innerText || '',
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.messages) && data.messages.length > 0) {
+          state.messages = data.messages;
+        }
+        if (typeof data.themeIndex === 'number') {
+          state.themeIndex = data.themeIndex % THEMES.length;
+        }
+        if (typeof data.pulseIntensity === 'number') {
+          state.pulseIntensity = data.pulseIntensity;
+          document.getElementById('slider-pulse').value = state.pulseIntensity;
+          document.getElementById('pulse-value').textContent = `${state.pulseIntensity.toFixed(1)}x`;
+        }
+        if (Array.isArray(data.customPhotoUrls) && data.customPhotoUrls.length > 0) {
+          state.customPhotoUrls = data.customPhotoUrls;
+          const loaded = [];
+          let remaining = data.customPhotoUrls.length;
+          data.customPhotoUrls.forEach((url) => {
+            const img = new Image();
+            img.onload = () => {
+              loaded.push(img);
+              remaining--;
+              if (remaining === 0) {
+                state.customPhotos = loaded;
+                rebuildOrbitingPhotos();
+              }
+            };
+            img.onerror = () => {
+              remaining--;
+              if (remaining === 0 && loaded.length > 0) {
+                state.customPhotos = loaded;
+                rebuildOrbitingPhotos();
+              }
+            };
+            img.src = url;
+          });
+        }
+        if (typeof data.entryBadge === 'string' && data.entryBadge) {
+          document.getElementById('entry-badge-text').innerText = data.entryBadge;
+        }
+        if (typeof data.entryTitle === 'string' && data.entryTitle) {
+          document.getElementById('entry-title').innerHTML = data.entryTitle;
+        }
+        if (typeof data.entrySubtitle === 'string' && data.entrySubtitle) {
+          document.getElementById('entry-subtitle').innerText = data.entrySubtitle;
+        }
+        if (typeof data.entryBtn === 'string' && data.entryBtn) {
+          document.getElementById('entry-btn-text').innerText = data.entryBtn;
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    function loadMessagesFromHash() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#msg=')) {
+        try {
+          const decoded = decodeURIComponent(hash.slice(5));
+          const parsed = decoded.split('|').map((s) => s.trim()).filter(Boolean);
+          if (parsed.length > 0) {
+            state.messages = parsed.slice(0, 16);
+          }
+        } catch {
+          // Ignore malformed hash
+        }
+      }
+    }
+
+    function syncHashFromMessages() {
+      if (state.messages.length === 0) {
+        history.replaceState(null, '', '#');
+        return;
+      }
+      const encoded = encodeURIComponent(state.messages.join('|'));
+      history.replaceState(null, '', `#msg=${encoded}`);
+    }
+
+    function renderMessagesList() {
+      const listEl = document.getElementById('messages-list');
+      const countEl = document.getElementById('msg-count');
+      countEl.textContent = state.messages.length;
+      listEl.innerHTML = '';
+
+      state.messages.forEach((msg, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/8 px-2.5 py-1 text-[11px] text-white/85';
+        chip.innerHTML = `
+          <span>${msg.replace(/</g, '&lt;')}</span>
+          <button type="button" aria-label="Remove message" class="text-white/45 hover:text-pink-400 focus:outline-none">&times;</button>
+        `;
+        chip.querySelector('button').addEventListener('click', () => {
+          state.messages.splice(idx, 1);
+          syncHashFromMessages();
+          renderMessagesList();
+          rebuildOrbitingMessages();
+        });
+        listEl.appendChild(chip);
+      });
+    }
+
+    function setDrawerOpen(open) {
+      state.drawerOpen = open;
+      const drawer = document.getElementById('studio-drawer');
+      const btn = document.getElementById('btn-drawer');
+      btn.setAttribute('aria-expanded', String(open));
+
+      if (open) {
+        drawer.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-6', 'sm:translate-x-6');
+        drawer.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0', 'sm:translate-x-0');
+      } else {
+        drawer.classList.add('opacity-0', 'pointer-events-none', 'translate-y-6', 'sm:translate-x-6');
+        drawer.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0', 'sm:translate-x-0');
+      }
+    }
+
+    // Auto-save editable entrance texts
+    ['entry-badge-text', 'entry-title', 'entry-subtitle', 'entry-btn-text'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', saveToLocalStorage);
+        el.addEventListener('blur', saveToLocalStorage);
+      }
+    });
+
+    // Entrance Overlay Handler
+    document.getElementById('btn-enter').addEventListener('click', () => {
+      if (state.entered) return;
+      state.entered = true;
+      const overlay = document.getElementById('entry-overlay');
+      overlay.classList.add('opacity-0', 'pointer-events-none', 'scale-105');
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 1000);
+      triggerLoveBurst();
+      if (!state.audioEnabled) {
+        toggleAudio();
+      }
+    });
+
+    // Custom Photo Upload & Reset
+    document.getElementById('input-photos').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 12);
+      if (files.length === 0) return;
+
+      const loaded = [];
+      const urls = [];
+      let remaining = files.length;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target.result;
+          const img = new Image();
+          img.onload = () => {
+            loaded.push(img);
+            urls.push(dataUrl);
+            remaining--;
+            if (remaining === 0) {
+              state.customPhotos = loaded;
+              state.customPhotoUrls = urls;
+              rebuildOrbitingPhotos();
+              saveToLocalStorage();
+            }
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    document.getElementById('btn-reset-photos').addEventListener('click', () => {
+      state.customPhotos = [];
+      state.customPhotoUrls = [];
+      document.getElementById('input-photos').value = '';
+      rebuildOrbitingPhotos();
+      saveToLocalStorage();
+    });
+
+    document.getElementById('input-video').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      setOrbitingVideo(url);
+      document.getElementById('video-label').textContent = file.name.slice(0, 20);
+    });
+
+    // Click canvas to bloom a glowing flower
+    let pointerDownPos = { x: 0, y: 0 };
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist < 6 && state.entered) {
+        triggerFlowerBloom(e.clientX, e.clientY);
+      }
+    });
+
+    // SQLite CRUD Integration (when served via server.py)
+    async function refreshSavedUniverses() {
+      const listEl = document.getElementById('saved-universes-list');
+      const statusEl = document.getElementById('db-status');
+      try {
+        const res = await fetch('/api/universes');
+        if (!res.ok) throw new Error('No API');
+        const items = await res.json();
+        statusEl.textContent = 'SQLite Connected';
+        listEl.innerHTML = '';
+        items.forEach((u) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px]';
+          row.innerHTML = `
+            <button type="button" class="truncate text-left text-white/85 hover:text-pink-300 flex-1">${u.title.replace(/</g, '&lt;')}</button>
+            <button type="button" aria-label="Delete" class="ml-2 text-white/40 hover:text-red-400">&times;</button>
+          `;
+          row.children[0].addEventListener('click', () => {
+            state.messages = u.messages.length ? u.messages : [...DEFAULT_MESSAGES];
+            state.pulseIntensity = u.pulseIntensity ?? 1.0;
+            document.getElementById('slider-pulse').value = state.pulseIntensity;
+            document.getElementById('pulse-value').textContent = `${state.pulseIntensity.toFixed(1)}x`;
+            applyTheme(u.themeIndex ?? 0);
+            renderMessagesList();
+            history.replaceState(null, '', `?id=${u.id}`);
+          });
+          row.children[1].addEventListener('click', async () => {
+            await fetch(`/api/universes/${u.id}`, { method: 'DELETE' });
+            refreshSavedUniverses();
+          });
+          listEl.appendChild(row);
+        });
+      } catch {
+        statusEl.textContent = 'Local / Hash';
+      }
+    }
+
+    document.getElementById('btn-save-db').addEventListener('click', async () => {
+      const titleInput = document.getElementById('input-universe-title');
+      const title = titleInput.value.trim() || 'Universe of Love';
+      try {
+        const res = await fetch('/api/universes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title,
+            messages: state.messages,
+            themeIndex: state.themeIndex,
+            pulseIntensity: state.pulseIntensity,
+          }),
+        });
+        if (!res.ok) throw new Error('Save failed');
+        const data = await res.json();
+        const shareUrl = `${window.location.origin}${window.location.pathname}?id=${data.id}`;
+        history.replaceState(null, '', `?id=${data.id}`);
+        await navigator.clipboard.writeText(shareUrl).catch(() => {});
+        document.getElementById('share-label').textContent = 'Saved!';
+        setTimeout(() => { document.getElementById('share-label').textContent = 'Copy'; }, 2000);
+        refreshSavedUniverses();
+      } catch {
+        syncHashFromMessages();
+      }
+    });
+
+    refreshSavedUniverses();
+
+    // Home / Main View Button
+    document.getElementById('btn-home').addEventListener('click', () => {
+      state.entered = false;
+      const overlay = document.getElementById('entry-overlay');
+      overlay.style.display = 'flex';
+      requestAnimationFrame(() => {
+        overlay.classList.remove('opacity-0', 'pointer-events-none', 'scale-105');
+      });
+      camera.position.set(0, 12.5, 29);
+      controls.target.set(0, 2.2, 0);
+      controls.update();
+    });
+
+    // Event Listeners
+    document.getElementById('btn-orbit').addEventListener('click', () => {
+      state.autoRotate = !state.autoRotate;
+      document.getElementById('icon-pause').classList.toggle('hidden', !state.autoRotate);
+      document.getElementById('icon-play').classList.toggle('hidden', state.autoRotate);
+    });
+
+    document.getElementById('btn-burst').addEventListener('click', triggerLoveBurst);
+    renderer.domElement.addEventListener('dblclick', triggerLoveBurst);
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      applyTheme((state.themeIndex + 1) % THEMES.length);
+    });
+
+    document.getElementById('btn-audio').addEventListener('click', toggleAudio);
+    document.getElementById('btn-quick-save').addEventListener('click', () => {
+      saveToLocalStorage();
+      syncHashFromMessages();
+      const lbl = document.getElementById('quick-save-label');
+      lbl.textContent = 'Saved!';
+      setTimeout(() => { lbl.textContent = 'Save'; }, 1800);
+    });
+    document.getElementById('btn-drawer').addEventListener('click', () => setDrawerOpen(!state.drawerOpen));
+    document.getElementById('btn-close-drawer').addEventListener('click', () => setDrawerOpen(false));
+
+    document.getElementById('telemetry-toggle').addEventListener('click', () => {
+      state.showTelemetry = !state.showTelemetry;
+      document.getElementById('telemetry-text').textContent = state.showTelemetry ? '60 FPS · 19.3K PTS' : 'TELEMETRY OFF';
+    });
+
+    document.getElementById('form-message').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('input-message');
+      const val = input.value.trim();
+      if (!val) return;
+      state.messages.push(val);
+      input.value = '';
+      syncHashFromMessages();
+      renderMessagesList();
+      rebuildOrbitingMessages();
+    });
+
+    document.getElementById('btn-reset-messages').addEventListener('click', () => {
+      state.messages = [...DEFAULT_MESSAGES];
+      syncHashFromMessages();
+      renderMessagesList();
+      rebuildOrbitingMessages();
+    });
+
+    document.getElementById('slider-pulse').addEventListener('input', (e) => {
+      state.pulseIntensity = parseFloat(e.target.value);
+      document.getElementById('pulse-value').textContent = `${state.pulseIntensity.toFixed(1)}x`;
+    });
+
+    document.getElementById('btn-share').addEventListener('click', async () => {
+      syncHashFromMessages();
+      const label = document.getElementById('share-label');
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        label.textContent = 'Link Copied!';
+      } catch {
+        label.textContent = 'URL Updated in Address Bar';
+      }
+      setTimeout(() => {
+        label.textContent = 'Copy Shareable Universe Link';
+      }, 2000);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      state.pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+      state.pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    window.addEventListener('resize', () => {
+      const portrait = window.innerWidth < window.innerHeight;
+      camera.fov = portrait ? 65 : 52;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    // =========================================================================
+    // 12. INITIALIZATION & ANIMATION LOOP
+    // =========================================================================
+    loadFromLocalStorage();
+    loadMessagesFromHash();
+    renderMessagesList();
+    applyTheme(state.themeIndex);
+
+    const clock = new THREE.Clock();
+    let frameCount = 0;
+    let fpsAccum = 0;
+    const totalPtsLabel = ((GALAXY_COUNT + HEART_COUNT + STAR_COUNT) / 1000).toFixed(1);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      // FPS Telemetry
+      if (state.showTelemetry) {
+        frameCount++;
+        fpsAccum += dt;
+        if (fpsAccum >= 0.5) {
+          const fps = Math.round(frameCount / fpsAccum);
+          document.getElementById('telemetry-text').textContent = `${fps} FPS · ${totalPtsLabel}K PTS`;
+          frameCount = 0;
+          fpsAccum = 0;
+        }
+      }
+
+      // OrbitControls
+      controls.autoRotate = state.autoRotate && !state.userDragging;
+      controls.update();
+
+      // Rotate Spiral Galaxy & Photon Ring
+      galaxyGroup.rotation.y += dt * 0.085;
+      photonRing.rotation.z -= dt * 0.35;
+
+      // Organic Heartbeat Pulse (lub-dub) + Bobbing + Yaw Drift
+      const beatCycle = (elapsed * 1.15) % 1;
+      const lub = Math.exp(-Math.pow((beatCycle - 0.14) * 14, 2));
+      const dub = Math.exp(-Math.pow((beatCycle - 0.32) * 16, 2)) * 0.65;
+      const pulse = 1 + (lub + dub) * 0.11 * state.pulseIntensity;
+
+      heartGroup.scale.setScalar(pulse);
+      heartGroup.position.y = 6.2 + Math.sin(elapsed * 1.3) * 0.35;
+      heartGroup.rotation.y = Math.sin(elapsed * 0.45) * 0.28;
+
+      // Orbiting Messages
+      for (const item of messageSprites) {
+        item.angle += item.speed * dt;
+        item.sprite.position.x = Math.cos(item.angle) * item.radius;
+        item.sprite.position.z = Math.sin(item.angle) * item.radius;
+        item.sprite.position.y = item.yOffset + Math.sin(elapsed * 1.2 + item.angle) * 0.22;
+      }
+
+      // Orbiting Photos
+      for (const item of photoSprites) {
+        item.angle += item.speed * dt;
+        item.sprite.position.x = Math.cos(item.angle) * item.radius;
+        item.sprite.position.z = Math.sin(item.angle) * item.radius;
+        item.sprite.position.y = item.yOffset + Math.cos(elapsed * 1.0 + item.angle) * 0.28;
+      }
+
+      // Subtle Starfield Parallax
+      starField.rotation.y += (state.pointerNDC.x * 0.03 - starField.rotation.y) * 0.03;
+      starField.rotation.x += (-state.pointerNDC.y * 0.03 - starField.rotation.x) * 0.03;
+
+      // Ambient Mini-Hearts
+      for (const mh of miniHearts) {
+        mh.angle += mh.speed * dt;
+        mh.sprite.position.x = Math.cos(mh.angle) * mh.r;
+        mh.sprite.position.z = Math.sin(mh.angle) * mh.r;
+        mh.sprite.position.y = mh.y + Math.sin(elapsed * 1.5 + mh.angle) * 0.4;
+      }
+
+      // Shooting Stars
+      if (Math.random() < 0.015) spawnShootingStar();
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        s.life -= dt * 1.2;
+        if (s.life <= 0) {
+          scene.remove(s.line);
+          s.geo.dispose();
+          s.mat.dispose();
+          shootingStars.splice(i, 1);
+          continue;
+        }
+        s.line.position.addScaledVector(s.dir, s.speed * dt);
+        s.mat.opacity = Math.max(0, s.life);
+      }
+
+      // Orbiting Video Frame
+      if (activeVideoMesh) {
+        videoGroup.rotation.y += dt * 0.12;
+        activeVideoMesh.lookAt(camera.position);
+      }
+
+      // Update Flower Blooms
+      for (let i = flowers.length - 1; i >= 0; i--) {
+        const f = flowers[i];
+        f.life -= dt * 0.7;
+        if (f.life <= 0) {
+          scene.remove(f.sprite);
+          f.tex.dispose();
+          f.mat.dispose();
+          flowers.splice(i, 1);
+          continue;
+        }
+        const s = 0.2 + (1.0 - f.life) * 2.6;
+        f.sprite.scale.set(s, s, 1);
+        f.mat.rotation += f.spin * dt;
+        f.mat.opacity = Math.max(0, f.life);
+      }
+
+      // Update Love Burst Shockwaves
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.life -= dt * 0.65;
+        if (b.life <= 0) {
+          scene.remove(b.points);
+          b.geo.dispose();
+          b.mat.dispose();
+          bursts.splice(i, 1);
+          continue;
+        }
+        const pos = b.geo.attributes.position.array;
+        const damping = Math.pow(0.25, dt);
+        for (let j = 0; j < pos.length; j += 3) {
+          pos[j] += b.vel[j] * dt;
+          pos[j + 1] += b.vel[j + 1] * dt;
+          pos[j + 2] += b.vel[j + 2] * dt;
+          b.vel[j] *= damping;
+          b.vel[j + 1] *= damping;
+          b.vel[j + 2] *= damping;
+        }
+        b.geo.attributes.position.needsUpdate = true;
+        b.mat.opacity = Math.max(0, b.life);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
